@@ -29,10 +29,13 @@ static const char PAGE_HEAD[] =
     "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'>"
     "<title>G-Knob</title><body style='font-family:sans-serif;max-width:24em;margin:auto;padding:1em'><h1>G-Knob</h1>";
 static const char PAGE_WIFI[] =
-    "<h2>WLAN einrichten</h2><form method=post action=/wifi>"
+    "<h2>WLAN einrichten</h2><form id=w>"
     "<p>Name<br><input name=ssid maxlength=32 required>"
     "<p>Passwort<br><input name=pass type=password maxlength=63>"
-    "<p><button>Speichern und neu starten</button></form>";
+    "<p><button>Speichern und neu starten</button></form><p id=wm></p>"
+    "<script>w.onsubmit=e=>{e.preventDefault();fetch('/wifi',{method:'POST',headers:{'X-Gknob-Update':'1',"
+    "'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(w))})"
+    ".then(r=>r.text()).then(t=>wm.textContent=t).catch(x=>wm.textContent=x)}</script>";
 static const char PAGE_UPDATE[] =
     "<h2>Update</h2><p><input id=f type=file accept=.bin>"
     "<p><button onclick=\"s.textContent='lade hoch...';fetch('/update',{method:'POST',headers:{'X-Gknob-Update':'1'},body:f.files[0]})"
@@ -103,11 +106,33 @@ static esp_err_t get_root(httpd_req_t *r)
     return httpd_resp_sendstr_chunk(r, NULL);
 }
 
+// Kein Passwort. Abgewehrt werden nur fremde Webseiten im Browser: der eigene Header erzwingt
+// bei ihnen eine CORS-Vorabfrage, die der Knob nicht beantwortet, und der Host muss die eigene IP sein.
+static bool from_page_at(httpd_req_t *r, const char *ip)
+{
+    char flag[4] = "", host[32] = "";
+    return httpd_req_get_hdr_value_str(r, "X-Gknob-Update", flag, sizeof(flag)) == ESP_OK &&
+           httpd_req_get_hdr_value_str(r, "Host", host, sizeof(host)) == ESP_OK && host_is_self(host, ip);
+}
+
+static bool from_own_page_or_tool(httpd_req_t *r)
+{
+    net_status_t n;
+    net_get_status(&n);
+    return from_page_at(r, n.ip);
+}
+
+#define SETUP_IP "192.168.4.1" // Adresse des Knobs im Einrichtungs-WLAN
+
 static esp_err_t post_wifi(httpd_req_t *r)
 {
     net_status_t n;
     net_get_status(&n);
     if (!n.ap_active) return reply(r, "403 Forbidden", "Nur im Einrichtungs-WLAN.");
+    if (!from_page_at(r, SETUP_IP)) {
+        reply(r, "403 Forbidden", "Bitte die Seite unter http://" SETUP_IP " verwenden.");
+        return ESP_FAIL;
+    }
 
     char body[400];
     if (r->content_len == 0 || r->content_len >= sizeof(body)) return reply(r, "400 Bad Request", "Ungültig.");
@@ -174,17 +199,6 @@ static const char *install(httpd_req_t *r, char *buf)
     }
     esp_ota_abort(ota);
     return "Übertragung oder Schreiben abgebrochen.";
-}
-
-// Kein Passwort. Abgewehrt werden nur fremde Webseiten im Browser: der eigene Header erzwingt
-// bei ihnen eine CORS-Vorabfrage, die der Knob nicht beantwortet, und der Host muss die eigene IP sein.
-static bool from_own_page_or_tool(httpd_req_t *r)
-{
-    char flag[4] = "", host[32] = "";
-    net_status_t n;
-    net_get_status(&n);
-    return httpd_req_get_hdr_value_str(r, "X-Gknob-Update", flag, sizeof(flag)) == ESP_OK &&
-           httpd_req_get_hdr_value_str(r, "Host", host, sizeof(host)) == ESP_OK && host_is_self(host, n.ip);
 }
 
 static esp_err_t post_update(httpd_req_t *r)
