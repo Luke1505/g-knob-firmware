@@ -8,21 +8,19 @@
   "interactiveStage": false,
   "priority": 86,
   "homepageUrl": "",
-  "tags": ["ESP32-S3", "LVGL", "Home Assistant"],
+  "tags": [
+    "ESP32-S3",
+    "LVGL",
+    "Home Assistant"
+  ],
   "highlights": [
     "Reverse-engineered pinout, verified on the device",
     "Home Assistant, Bluetooth media keys and two-way mic mute",
     "Wi-Fi updates with rollback, UI tested in a PC simulator"
   ],
   "preview": {
-    "type": "gallery",
-    "title": "G-Knob screens",
-    "images": [
-      {
-        "src": "https://raw.githubusercontent.com/Luke1505/g-knob-firmware/main/docs/ui.png",
-        "alt": "Screens of the G-Knob firmware, rendered by the PC simulator",
-        "caption": "Rendered by the simulator from the real UI code"
-      }
-    ]
+    "type": "widget",
+    "widgetId": "gknob",
+    "label": "Turn the Knob"
   }
 }
