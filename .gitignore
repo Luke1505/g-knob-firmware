@@ -1,0 +1,8 @@
+build/
+sdkconfig
+sdkconfig.old
+managed_components/
+firmware/main/secrets.h
+*.bin
+*.log
+__pycache__/

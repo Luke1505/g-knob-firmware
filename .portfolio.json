@@ -1,0 +1,28 @@
+{
+  "$schema": "https://megaluke.de/portfolio.schema.json",
+  "title": "G-Knob Firmware",
+  "tagline": "Open ESP32-S3 firmware that turns a Geeklink smart knob into a Home Assistant and desk controller.",
+  "description": "Custom ESP-IDF + LVGL firmware for the Geeklink G-Knob (View V104): round touch-free UI driven by a rotary ring and four keys, Home Assistant control, Bluetooth media and mic-mute keys, RGB ring, Wi-Fi updates with rollback. Pinout recovered from the stock firmware and verified on hardware.",
+  "category": "hardware",
+  "visibility": "public",
+  "interactiveStage": false,
+  "priority": 86,
+  "homepageUrl": "",
+  "tags": ["ESP32-S3", "LVGL", "Home Assistant"],
+  "highlights": [
+    "Reverse-engineered pinout, verified on the device",
+    "Home Assistant, Bluetooth media keys and two-way mic mute",
+    "Wi-Fi updates with rollback, UI tested in a PC simulator"
+  ],
+  "preview": {
+    "type": "gallery",
+    "title": "G-Knob screens",
+    "images": [
+      {
+        "src": "https://raw.githubusercontent.com/Luke1505/g-knob-firmware/main/docs/ui.png",
+        "alt": "Screens of the G-Knob firmware, rendered by the PC simulator",
+        "caption": "Rendered by the simulator from the real UI code"
+      }
+    ]
+  }
+}
